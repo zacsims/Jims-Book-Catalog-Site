@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jim's Book Catalog</title>
+<style>
+:root {
+  --bg: #f6f3ec; --panel: #fffdf8; --ink: #24211c; --muted: #6f685c; --line: #ddd6c8;
+  --accent: #8a3b1e; --accent-soft: #f1e2d6; --chip: #ece6d9;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1916; --panel: #24211d; --ink: #ece7dc; --muted: #a39b8c; --line: #3a362f;
+    --accent: #e39a73; --accent-soft: #3a2a21; --chip: #322e28; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.45 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px 60px; }
+header { padding: 36px 0 14px; }
+h1 { font-size: 34px; margin: 0 0 4px; font-weight: 600; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0; }
+.ui, button, select, input, th, .chip, .count { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 18px 0 6px; }
+.area { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; cursor: pointer; color: inherit; font-size: 13px; }
+.area b { display: block; font-size: 22px; font-family: Georgia, serif; font-weight: 600; }
+.area:hover { border-color: var(--accent); }
+.area[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+.controls { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0 10px;
+  border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type=search] { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font-size: 16px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+select { padding: 10px 8px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); max-width: 100%; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label.check { font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.count { font-size: 13px; color: var(--muted); padding: 10px 0 4px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; text-decoration: underline; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
+th[aria-sort] { color: var(--accent); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.t { width: 52%; } td.s { white-space: nowrap; text-align: right; } th.s { text-align: right; }
+.title { font-weight: 600; }
+.unread { font-style: italic; font-weight: 400; color: var(--muted); }
+.note { display: block; font-size: 13px; color: var(--muted); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.chip { display: inline-block; background: var(--chip); border: 0; border-radius: 5px; padding: 2px 8px;
+  font-size: 13px; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+.chip:hover { background: var(--accent-soft); color: var(--accent); }
+.layer { font-size: 12px; color: var(--muted); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; display: block; }
+.empty { padding: 40px 10px; text-align: center; color: var(--muted); }
+.more { display: block; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); cursor: pointer; font-size: 14px; }
+footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
+@media (max-width: 620px) {
+  h1 { font-size: 27px; }
+  thead { display: none; }
+  tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  td { display: block; border: 0; padding: 1px 2px; width: auto !important; text-align: left !important; }
+  td.s { margin-top: 5px; } .layer { display: inline; margin-left: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Jim's Book Catalog</h1>
+    <p class="sub" id="sub"></p>
+    <div class="areas" id="areas"></div>
+  </header>
+
+  <div class="controls ui">
+    <input type="search" id="q" placeholder="Search titles and authors" aria-label="Search titles and authors" autocomplete="off">
+    <select id="shelf" aria-label="Shelf"></select>
+    <label class="check"><input type="checkbox" id="dups"> More than one copy</label>
+  </div>
+  <div class="count"><span id="count" aria-live="polite"></span><button class="linkbtn" id="clear" hidden>Clear filters</button></div>
+
+  <table>
+    <thead><tr>
+      <th data-k="title" scope="col">Title</th>
+      <th data-k="author" scope="col">Author</th>
+      <th data-k="shelf" class="s" scope="col">Shelf</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="empty" id="empty" hidden>No books match. Try a shorter search or clear the filters.</div>
+  <button class="more ui" id="more" hidden></button>
+
+  <footer>Titles and authors were read from photos of the spines and have not been checked against a book database.
+  Shelves are numbered from the top down; TOP means the books on top of a bookcase.</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const AREAS = [
+  ["Attic-door wall", { H1: "High wall shelf", W: "Wire rack", B: "Light wood bookcase by the rack", X: "Light wood bookcase by the window" }],
+  ["Oak bookcase wall", { H2: "High wall shelf", P: "Tall light wood bookcase", CH: "Cherry bookcase", OK: "Wide oak bookcase, top", OKL: "Wide oak bookcase, left half", OKR: "Wide oak bookcase, right half", BK: "Black bookcase" }],
+  ["Desk bookcase", { DL: "Left section", DM: "Middle section", DR: "Right section" }],
+  ["Closet", { H3: "High shelf above the doors", C: "Top shelf", CL: "Left side", CR: "Right side", CB: "Long bottom shelves", CFL: "Left floor stack", CFR: "Right floor stack" }],
+  ["Attic", { A: "Wall shelves", AF: "Floor stack" }],
+];
+const unitOf = s => s.split("-")[0];
+const unitInfo = {}; let n = 0;
+AREAS.forEach(([area, units], ai) => Object.entries(units).forEach(([u, name]) => unitInfo[u] = { area, ai, name, order: n++ }));
+const shelfRank = s => { const p = s.split("-")[1]; return unitInfo[unitOf(s)].order * 100 + (p === "TOP" ? 0 : +p || 1); };
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const books = window.CATALOG.map(([shelf, layer, title, author, notes, group], i) => ({
+  i, shelf, layer, title, author, notes, group, unread: title === "UNREADABLE",
+  area: unitInfo[unitOf(shelf)].area, rank: shelfRank(shelf),
+  hay: norm(title + " " + author), st: norm(title).replace(/^(the|a|an) /, ""), sa: norm(author),
+}));
+const groups = {};
+books.forEach(b => { if (b.group) (groups[b.group] = groups[b.group] || []).push(b); });
+
+const $ = id => document.getElementById(id);
+const state = { q: "", shelf: "", area: "", dups: false, sort: "shelf", dir: 1, limit: 200 };
+
+// Header
+const readable = books.filter(b => !b.unread).length;
+const shelves = [...new Set(books.map(b => b.shelf))].sort((a, b) => shelfRank(a) - shelfRank(b));
+$("sub").textContent = `${readable.toLocaleString()} books on ${shelves.length} shelves, each listed with the shelf it sits on.`;
+$("areas").innerHTML = AREAS.map(([a]) =>
+  `<button class="area ui" data-area="${a}" aria-pressed="false"><b>${books.filter(b => b.area === a).length.toLocaleString()}</b>${a}</button>`).join("");
+
+// Shelf picker
+const count = {}; books.forEach(b => count[b.shelf] = (count[b.shelf] || 0) + 1);
+$("shelf").innerHTML = `<option value="">All shelves</option>` + AREAS.map(([a, units]) =>
+  `<optgroup label="${a}">` + shelves.filter(s => unitOf(s) in units).map(s =>
+    `<option value="${s}">${s} · ${units[unitOf(s)]} (${count[s]})</option>`).join("") + `</optgroup>`).join("");
+
+function matches() {
+  const words = norm(state.q).split(" ").filter(Boolean);
+  let out = books.filter(b =>
+    (!state.shelf || b.shelf === state.shelf) && (!state.area || b.area === state.area) &&
+    (!state.dups || b.group) && words.every(w => b.hay.includes(w)));
+  const k = state.sort, d = state.dir;
+  out.sort((a, b) =>
+    k === "title" ? d * a.st.localeCompare(b.st) || a.i - b.i :
+    k === "author" ? (!a.sa - !b.sa) || d * a.sa.localeCompare(b.sa) || a.st.localeCompare(b.st) :
+    d * (a.rank - b.rank) || a.i - b.i);
+  if (state.dups && k === "shelf") out.sort((a, b) => a.st.localeCompare(b.st) || a.rank - b.rank);
+  return out;
+}
+
+function render() {
+  const out = matches(), shown = out.slice(0, state.limit);
+  $("rows").innerHTML = shown.map(b => {
+    const others = b.group ? groups[b.group].filter(o => o !== b).map(o => o.shelf) : [];
+    const notes = [b.notes, others.length ? "Another copy on " + [...new Set(others)].join(", ") + (others.includes(b.shelf) ? " (two on this shelf)" : "") : ""].filter(Boolean).join(" · ");
+    return `<tr><td class="t"><span class="title${b.unread ? " unread" : ""}">${b.unread ? "Unreadable spine" : esc(b.title)}</span>` +
+      (notes ? `<span class="note">${esc(notes)}</span>` : "") + `</td><td>${esc(b.author)}</td>` +
+      `<td class="s"><button class="chip" data-shelf="${b.shelf}" title="${esc(unitInfo[unitOf(b.shelf)].area + ": " + unitInfo[unitOf(b.shelf)].name)}">${b.shelf}</button>` +
+      (b.layer !== "single" ? `<span class="layer">${b.layer} row</span>` : "") + `</td></tr>`;
+  }).join("");
+  const filtered = state.q || state.shelf || state.area || state.dups;
+  $("count").textContent = filtered ? `${out.length.toLocaleString()} of ${books.length.toLocaleString()} entries` : `${books.length.toLocaleString()} entries`;
+  $("clear").hidden = !filtered;
+  $("empty").hidden = out.length > 0;
+  $("more").hidden = out.length <= state.limit;
+  $("more").textContent = `Show ${Math.min(500, out.length - state.limit)} more`;
+  $("shelf").value = state.shelf; $("dups").checked = state.dups; if ($("q").value !== state.q) $("q").value = state.q;
+  document.querySelectorAll(".area").forEach(b => b.setAttribute("aria-pressed", b.dataset.area === state.area));
+  document.querySelectorAll("th").forEach(th => th.dataset.k === state.sort
+    ? th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending") : th.removeAttribute("aria-sort"));
+}
+function set(patch) { Object.assign(state, { limit: 200 }, patch); render(); }
+
+let timer;
+$("q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => set({ q: e.target.value }), 80); });
+$("shelf").addEventListener("change", e => set({ shelf: e.target.value, area: "" }));
+$("dups").addEventListener("change", e => set({ dups: e.target.checked }));
+$("clear").addEventListener("click", () => set({ q: "", shelf: "", area: "", dups: false }));
+$("more").addEventListener("click", () => { state.limit += 500; render(); });
+$("areas").addEventListener("click", e => { const b = e.target.closest(".area"); if (b) set({ area: state.area === b.dataset.area ? "" : b.dataset.area, shelf: "" }); });
+$("rows").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { set({ shelf: c.dataset.shelf, area: "", q: "" }); window.scrollTo({ top: 0 }); } });
+document.querySelector("thead").addEventListener("click", e => { const th = e.target.closest("th"); if (th) set({ sort: th.dataset.k, dir: state.sort === th.dataset.k ? -state.dir : 1 }); });
+render();
+</script>
+</body>
+</html>
