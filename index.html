@@ -57,6 +57,41 @@ td.t { width: 52%; } td.s { white-space: nowrap; text-align: right; } th.s { tex
 .empty { padding: 40px 10px; text-align: center; color: var(--muted); }
 .more { display: block; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--panel); color: var(--ink); cursor: pointer; font-size: 14px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 18px; }
+.tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 14px;
+  font-size: 15px; color: var(--muted); cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.map h2 { font-size: 22px; margin: 34px 0 4px; font-weight: 600; }
+.map p { color: var(--muted); font-size: 15px; margin: 0 0 12px; max-width: 70ch; }
+.scroll { overflow-x: auto; }
+.diagram { min-width: var(--minw, 0); background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.units { display: flex; gap: 12px; align-items: flex-end; border-bottom: 4px solid var(--ink); }
+.units.nofloor { border-bottom: 0; align-items: flex-start; }
+.unit { flex: var(--w, 1) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.unit-name { font-size: 13px; font-weight: 600; text-align: center; padding-bottom: 2px; }
+.unit.blank { align-self: stretch; align-items: center; justify-content: center; color: var(--muted); font-size: 13px;
+  border: 1.5px dotted var(--line); border-bottom: 0; border-radius: 3px 3px 0 0; min-height: 120px; }
+.bays { display: flex; gap: 4px; align-items: flex-end; }
+.bay { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.shelf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; width: 100%;
+  border: 1.5px solid var(--ink); border-radius: 3px; padding: 8px 10px; background: none; color: inherit;
+  cursor: pointer; font-size: 14px; font-weight: 600; text-align: left; }
+.shelf span { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.shelf:hover { background: var(--accent-soft); border-color: var(--accent); }
+.shelf.top, .stacks .shelf { border-style: dashed; }
+.stacks { display: flex; gap: 12px; border-bottom: 4px solid var(--ink); }
+.plan { min-width: 600px; display: grid; gap: 6px; grid-template-columns: 1fr 1.1fr 1fr;
+  grid-template-areas: "top top top" "left mid right" "bot bot bot"; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: 13px; }
+.wall { border: 1.5px solid var(--ink); border-radius: 3px; padding: 10px 12px; display: grid;
+  grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; align-content: start; color: var(--muted); }
+.wall b { grid-column: 1 / -1; color: var(--ink); }
+.wall .full { grid-column: 1 / -1; }
+.code { background: var(--chip); color: var(--ink); border-radius: 4px; padding: 1px 7px; font-weight: 600; justify-self: start; }
+.w-top { grid-area: top; } .w-left { grid-area: left; } .w-right { grid-area: right; } .w-bot { grid-area: bot; }
+.w-mid { grid-area: mid; border-style: dotted; border-color: var(--line); align-content: center; }
+.desk { grid-column: 1 / -1; border: 1.5px dashed var(--muted); border-radius: 3px; padding: 14px; text-align: center; }
 footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
 @media (max-width: 620px) {
   h1 { font-size: 27px; }
@@ -72,8 +107,14 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <header>
     <h1>Jim's Book Catalog</h1>
     <p class="sub" id="sub"></p>
-    <div class="areas" id="areas"></div>
+    <div class="tabs ui" role="tablist">
+      <button class="tab" role="tab" id="tab-books" data-tab="books" aria-selected="true">Books</button>
+      <button class="tab" role="tab" id="tab-map" data-tab="map" aria-selected="false">Shelf map</button>
+    </div>
   </header>
+
+  <div id="view-books" role="tabpanel" aria-labelledby="tab-books">
+  <div class="areas" id="areas"></div>
 
   <div class="controls ui">
     <input type="search" id="q" placeholder="Search titles and authors" aria-label="Search titles and authors" autocomplete="off">
@@ -92,6 +133,34 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   </table>
   <div class="empty" id="empty" hidden>No books match. Try a shorter search or clear the filters.</div>
   <button class="more ui" id="more" hidden></button>
+  </div>
+
+  <div id="view-map" class="map ui" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <h2>The room from above</h2>
+    <p>The office seen from the ceiling, window at the top. Each wall lists its bookcases in the order you meet them.</p>
+    <div class="scroll"><div class="plan">
+      <div class="wall w-top"><b>Window wall</b><span class="full">Window. No shelves.</span></div>
+      <div class="wall w-left"><b>Wall with the attic door</b>
+        <span class="code">H1</span><span>high shelf, runs the whole wall</span>
+        <span class="code">X</span><span>light wood, by the window</span>
+        <span class="code">B</span><span>light wood</span>
+        <span class="code">W</span><span>wire rack</span>
+        <span class="code">A</span><span>through the attic door</span></div>
+      <div class="wall w-mid"><span class="code">D</span><span>low bookcase in front of the desk</span><span class="desk">Desk and chair</span></div>
+      <div class="wall w-right"><b>Wall with the long oak bookcase</b>
+        <span class="code">H2</span><span>high shelf, runs the whole wall</span>
+        <span class="code">P</span><span>tall light wood, by the window</span>
+        <span class="code">CH</span><span>cherry</span>
+        <span class="code">OK</span><span>wide oak, two halves</span>
+        <span class="code">BK</span><span>black, by the room door</span></div>
+      <div class="wall w-bot"><b>Closet wall</b>
+        <span class="code">H3</span><span>high shelf above the closet doors</span>
+        <span class="code">C</span><span>inside the closet</span>
+        <span class="full">Room door, at the oak-bookcase end</span></div>
+    </div></div>
+    <p style="margin-top:14px">Below, each bookcase is drawn as you face it. Click a shelf to list its books.</p>
+    <div id="diagrams"></div>
+  </div>
 
   <footer>Titles and authors were read from photos of the spines and have not been checked against a book database.
   Shelves are numbered from the top down; TOP means the books on top of a bookcase.</footer>
@@ -173,6 +242,59 @@ function render() {
     ? th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending") : th.removeAttribute("aria-sort"));
 }
 function set(patch) { Object.assign(state, { limit: 200 }, patch); render(); }
+
+// Shelf map
+const seq = (u, n) => Array.from({ length: n }, (_, i) => `${u}-${i + 1}`);
+const MAP = [
+  { title: "Wall with the attic door", minw: 720,
+    note: "Left to right: the attic door, the wire rack, then two light wood bookcases. The second one runs to the window corner. Each wire rack shelf holds a front row and a back row of books.",
+    bars: [["H1", "High wall shelf"]],
+    units: [{ blank: "Attic door", w: 0.7 }, { name: "Wire rack", w: 1.5, bays: [seq("W", 4)] },
+      { name: "Light wood", w: 1.1, top: "B-TOP", bays: [seq("B", 6)] },
+      { name: "Light wood by the window", w: 1.1, top: "X-TOP", bays: [seq("X", 6)] }] },
+  { title: "Wall with the long oak bookcase", minw: 860,
+    note: "Four bookcases, left to right: tall light wood, cherry, the wide oak one with two halves, and black.",
+    bars: [["H2", "High wall shelf"]],
+    units: [{ name: "Tall light wood", w: 1, top: "P-TOP", bays: [seq("P", 6)] },
+      { name: "Cherry", w: 1.1, top: "CH-TOP", bays: [seq("CH", 6)] },
+      { name: "Wide oak, two halves", w: 2.2, top: "OK-TOP", bays: [seq("OKL", 5), seq("OKR", 5)] },
+      { name: "Black", w: 1.1, top: "BK-TOP", bays: [seq("BK", 5)] }] },
+  { title: "Low bookcase in front of the desk", minw: 420,
+    note: "Three sections side by side, three shelves each. Left, middle and right are as you face the shelves.",
+    units: [{ name: "Desk bookcase", w: 1, bays: [seq("DL", 3), seq("DM", 3), seq("DR", 3)] }] },
+  { title: "Closet wall", minw: 420, nofloor: true,
+    note: "H3 is the high shelf on the wall above the closet doors; everything else is inside the closet. A divider splits the upper closet into a left side with three shelves and a right side with four. Below that, two long shelves and the floor row run the full width, with two more stacks standing on the floor.",
+    bars: [["H3", "High shelf above the doors"], ["C-TOP", "Top shelf, full width"]],
+    units: [{ name: "Left side", w: 1, bays: [seq("CL", 3)] }, { name: "Right side", w: 1, bays: [seq("CR", 4)] }],
+    lower: [["CB-1", "Long shelf"], ["CB-2", "Long shelf"], ["CB-3", "Floor row"]],
+    stacks: [["CFL", "Left floor stack"], ["CFR", "Right floor stack"]] },
+  { title: "Attic", nofloor: true,
+    note: "Through the small door next to the wire rack. One set of wall shelves and a stack on the floor.",
+    units: [{ name: "Wall shelves", w: 1, bays: [seq("A", 5)] }],
+    stacks: [["AF", "Floor stack"]] },
+];
+const shelfBtn = (c, label, cls = "") =>
+  `<button class="shelf ${cls}" data-shelf="${c}">${c}<span>${label ? label + " · " : ""}${count[c] || 0} books</span></button>`;
+$("diagrams").innerHTML = MAP.map(a => `<h2>${a.title}</h2><p>${a.note}</p><div class="scroll"><div class="diagram" style="--minw:${a.minw || 0}px">` +
+  (a.bars || []).map(([c, l]) => shelfBtn(c, l)).join("") +
+  `<div class="units${a.nofloor ? " nofloor" : ""}">` + a.units.map(u => u.blank
+    ? `<div class="unit blank" style="--w:${u.w}">${u.blank}</div>`
+    : `<div class="unit" style="--w:${u.w}"><div class="unit-name">${u.name}</div>${u.top ? shelfBtn(u.top, "", "top") : ""}` +
+      `<div class="bays">${u.bays.map(b => `<div class="bay">${b.map(c => shelfBtn(c)).join("")}</div>`).join("")}</div></div>`).join("") + `</div>` +
+  (a.lower || []).map(([c, l]) => shelfBtn(c, l)).join("") +
+  (a.stacks ? `<div class="stacks">${a.stacks.map(([c, l]) => shelfBtn(c, l)).join("")}</div>` : "") +
+  `</div></div>`).join("");
+
+function showTab(name) {
+  for (const t of ["books", "map"]) {
+    $("view-" + t).hidden = t !== name;
+    $("tab-" + t).setAttribute("aria-selected", t === name);
+  }
+  history.replaceState(null, "", name === "map" ? "#map" : location.pathname + location.search);
+}
+document.querySelector(".tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) showTab(t.dataset.tab); });
+$("diagrams").addEventListener("click", e => { const b = e.target.closest(".shelf"); if (b) { set({ shelf: b.dataset.shelf, area: "", q: "", dups: false }); showTab("books"); window.scrollTo({ top: 0 }); } });
+if (location.hash === "#map") showTab("map");
 
 let timer;
 $("q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => set({ q: e.target.value }), 80); });
