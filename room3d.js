@@ -119,9 +119,9 @@ export function init(el, counts, onPick) {
   bookcase(east(4.15), { w: 0.85, h: 1.55, d: 0.3, colour: WOOD.black, bays: [seq("BK", 5)], top: "BK-TOP" });
   wallShelf(east(RL / 2), "H2", -RL / 2 + 0.1, RL / 2 - 0.1, 2.12);
   // Desk and the low bookcase in front of it
-  const desk = place(2.0, 1.75, 0), dm = mat(dark ? 0x6b5a45 : 0x9c7a55);
+  const desk = place(2.0, 2.0, 0), dm = mat(dark ? 0x6b5a45 : 0x9c7a55);
   box(desk, -0.75, 0.72, 0, 1.5, 0.04, 0.75, dm); for (const [px, pz] of [[-0.73, 0.02], [0.68, 0.02], [-0.73, 0.68], [0.68, 0.68]]) box(desk, px, 0, pz, 0.05, 0.72, 0.05, dm);
-  bookcase(place(2.0, 2.55, 0), { w: 1.6, h: 0.95, d: 0.3, colour: WOOD.cherry, bays: [seq("DL", 3), seq("DM", 3), seq("DR", 3)] });
+  bookcase(place(2.0, 1.97, Math.PI), { w: 1.6, h: 0.95, d: 0.3, colour: WOOD.cherry, bays: [seq("DL", 3), seq("DM", 3), seq("DR", 3)] });
   // Closet wall (south). Units face -z.
   wallShelf(place((C0 + C1) / 2, RL, Math.PI), "H3", -(C1 - C0) / 2, (C1 - C0) / 2, 2.14, 0.22);
   const cl = place((C0 + C1) / 2, RL + CD, Math.PI), cw = (C1 - C0) / 2, wm = mat(WOOD.white), cd = 0.42;
@@ -134,17 +134,17 @@ export function init(el, counts, onPick) {
   shelf(place(0.95, RL - 0.45, Math.PI), "CFL", -0.16, 0.16, 0, 0.5, 0.3, 1, true);
   shelf(place(2.25, RL - 0.45, Math.PI), "CFR", -0.16, 0.16, 0, 0.5, 0.3, 1, true);
   // Attic, through the small door
-  const AW = 2.3, az0 = 2.9, az1 = RL;
+  const AW = 2.3, az0 = 1.3, az1 = RL;
   const af = new THREE.Mesh(new THREE.PlaneGeometry(AW, az1 - az0), mat(dark ? 0x57493a : 0xb89b74)); af.rotation.x = -Math.PI / 2; af.position.set(-AW / 2, 0, (az0 + az1) / 2); scene.add(af);
   wall(-AW / 2, 0.8, az0, AW, 1.6, 0, mat(dark ? 0x6a5a45 : 0xcdb38b)); wall(-AW, 0.5, (az0 + az1) / 2, az1 - az0, 1.0, Math.PI / 2, mat(dark ? 0x6a5a45 : 0xcdb38b));
-  const at = place(-1.25, az0, 0);
+  const at = place(0, 2.65, -Math.PI / 2);          // on the back of the wall the wire rack stands against
   [1.3, 1.02, 0.74, 0.46, 0.18].forEach((y, i) => { box(at, -0.75, y - 0.02, 0, 1.5, 0.02, 0.3, wm); shelf(at, `A-${i + 1}`, -0.73, 0.73, y, 0.25, 0.3, i === 0 ? 1 : 1, i === 0); });
   for (const x of [-0.75, 0.73]) box(at, x, 0, 0, 0.02, 1.58, 0.02, mat(0xb9b4a8));
-  shelf(place(-0.55, 4.05, 0), "AF", -0.14, 0.14, 0, 0.4, 0.3, 1, true);
+  shelf(place(-0.02, 1.65, -Math.PI / 2), "AF", -0.14, 0.14, 0, 0.4, 0.3, 1, true);
 
   [["X", 0.25, 2.5, 0.5], ["B", 0.25, 2.5, 1.4], ["W", 0.3, 2.5, 2.6], ["H1", 0.2, 2.75, 3.3], ["P", RW - 0.25, 2.5, 0.5], ["CH", RW - 0.25, 2.5, 1.4],
-   ["OK", RW - 0.25, 2.5, 2.78], ["BK", RW - 0.25, 2.5, 4.15], ["H2", RW - 0.2, 2.75, 3.4], ["D", 2.0, 1.25, 2.7], ["C", 1.6, 2.02, RL + 0.35], ["H3", 1.6, 2.75, RL - 0.1],
-   ["Attic · A", -1.25, 1.85, az0 + 0.15], ["AF", -0.55, 0.7, 4.05], ["Window", RW / 2, 2.25, 0.08], ["Door", 3.3, 2.2, RL - 0.08]].forEach(a => label(...a));
+   ["OK", RW - 0.25, 2.5, 2.78], ["BK", RW - 0.25, 2.5, 4.15], ["H2", RW - 0.2, 2.75, 3.4], ["D", 2.0, 1.25, 1.8], ["C", 1.6, 2.02, RL + 0.35], ["H3", 1.6, 2.75, RL - 0.1],
+   ["Attic · A", -0.2, 1.85, 2.65], ["AF", -0.2, 0.7, 1.65], ["Window", RW / 2, 2.25, 0.08], ["Door", 3.3, 2.2, RL - 0.08]].forEach(a => label(...a));
 
   // all the books as one instanced mesh
   scene.updateMatrixWorld(true);
@@ -162,6 +162,7 @@ export function init(el, counts, onPick) {
     attic: [[3.5, 1.75, 2.3], [0, 1.05, 2.3]],
     oak: [[0.5, 1.75, 2.35], [RW, 1.05, 2.35]],
     closet: [[1.7, 1.9, 0.9], [1.6, 1.0, RL + 0.3]],
+    nook: [[-2.9, 2.0, 3.2], [0, 0.7, 2.4]],
     top: [[RW / 2 - 0.6, 11, RL / 2 + 0.01], [RW / 2 - 0.6, 0, RL / 2]],
   };
   function view(name) { const [p, t] = VIEWS[name] || VIEWS.all; camera.position.set(...p); controls.target.set(...t); controls.update(); draw(); }

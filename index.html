@@ -184,7 +184,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <div id="view-map" class="map ui" role="tabpanel" aria-labelledby="tab-map" hidden>
     <h2>The room in 3D</h2>
     <p>A model of the office and the attic nook, with every shelf filled according to how many books are catalogued on it. Drag to turn it, scroll or pinch to zoom, right-drag or two fingers to slide. Point at a shelf to see its code and click it to list its books. Sizes and the exact spots of the desk and doors are estimates, not measurements.</p>
-    <div class="views" id="views"><button data-v="all">Whole room</button><button data-v="attic">Attic-door wall</button><button data-v="oak">Oak wall</button><button data-v="closet">Closet</button><button data-v="top">From above</button></div>
+    <div class="views" id="views"><button data-v="all">Whole room</button><button data-v="attic">Attic-door wall</button><button data-v="oak">Oak wall</button><button data-v="closet">Closet</button><button data-v="nook">Attic</button><button data-v="top">From above</button></div>
     <div id="room3d"></div>
     <h2>The room from above</h2>
     <p>The office seen from the ceiling, window at the top. Each wall lists its bookcases in the order you meet them.</p>
@@ -196,7 +196,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
         <span class="code">B</span><span>light wood</span>
         <span class="code">W</span><span>wire rack</span>
         <span class="code">A</span><span>through the attic door</span></div>
-      <div class="wall w-mid"><span class="code">D</span><span>low bookcase in front of the desk</span><span class="desk">Desk and chair</span></div>
+      <div class="wall w-mid"><span class="code">D</span><span>low bookcase between the desk and the window</span><span class="desk">Desk and chair</span></div>
       <div class="wall w-right"><b>Wall with the long oak bookcase</b>
         <span class="code">H2</span><span>high shelf, runs the whole wall</span>
         <span class="code">P</span><span>tall light wood, by the window</span>
@@ -365,7 +365,7 @@ const MAP = [
     lower: [["CB-1", "Long shelf"], ["CB-2", "Long shelf"], ["CB-3", "Floor row"]],
     stacks: [["CFL", "Left floor stack"], ["CFR", "Right floor stack"]] },
   { title: "Attic", nofloor: true,
-    note: "Through the small door next to the wire rack. One set of wall shelves and a stack on the floor.",
+    note: "Through the small door next to the wire rack. The shelves are on the back of the wall the wire rack stands against, with a stack on the floor to their left.",
     units: [{ name: "Wall shelves", w: 1, bays: [seq("A", 5)] }],
     stacks: [["AF", "Floor stack"]] },
 ];
