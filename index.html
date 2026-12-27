@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Jim's Book Catalog</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <style>
 :root {
   --bg: #f6f3ec; --panel: #fffdf8; --ink: #24211c; --muted: #6f685c; --line: #ddd6c8;
@@ -110,6 +111,12 @@ tr.detail td::after { content: ""; display: block; clear: both; }
 .w-top { grid-area: top; } .w-left { grid-area: left; } .w-right { grid-area: right; } .w-bot { grid-area: bot; }
 .w-mid { grid-area: mid; border-style: dotted; border-color: var(--line); align-content: center; }
 .desk { grid-column: 1 / -1; border: 1.5px dashed var(--muted); border-radius: 3px; padding: 14px; text-align: center; }
+#room3d { position: relative; height: 560px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; }
+#room3d canvas { display: block; }
+.tip3d { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; padding: 5px 8px; border-radius: 5px; white-space: nowrap; z-index: 2; }
+.views { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.views button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: 14px; }
+@media (max-width: 820px) { #room3d { height: 420px; } }
 .topics .lead { color: var(--muted); font-size: 15px; margin: 18px 0 12px; max-width: 75ch; }
 .tcontrols { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .tcontrols button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: 14px; }
@@ -175,6 +182,10 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   </div>
 
   <div id="view-map" class="map ui" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <h2>The room in 3D</h2>
+    <p>A model of the office and the attic nook, with every shelf filled according to how many books are catalogued on it. Drag to turn it, scroll or pinch to zoom, right-drag or two fingers to slide. Point at a shelf to see its code and click it to list its books. Sizes and the exact spots of the desk and doors are estimates, not measurements.</p>
+    <div class="views" id="views"><button data-v="all">Whole room</button><button data-v="attic">Attic-door wall</button><button data-v="oak">Oak wall</button><button data-v="closet">Closet</button><button data-v="top">From above</button></div>
+    <div id="room3d"></div>
     <h2>The room from above</h2>
     <p>The office seen from the ceiling, window at the top. Each wall lists its bookcases in the order you meet them.</p>
     <div class="scroll"><div class="plan">
@@ -377,7 +388,18 @@ function showTab(name) {
   }
   history.replaceState(null, "", name === "books" ? location.pathname + location.search : "#" + name);
   if (name === "topics") resizePlot();
+  if (name === "map") load3d();
 }
+let room3d = null;
+function load3d() {
+  if (room3d) { if (room3d.resize) room3d.resize(); return; }
+  room3d = {};
+  import("./room3d.js?v=" + Math.floor(Date.now() / 36e5)).then(m => {
+    room3d = m.init($("room3d"), count, code => { set({ shelf: code, area: "", q: "", dups: false }); showTab("books"); window.scrollTo({ top: 0 }); });
+    window.room3d = room3d;
+  }).catch(e => { $("room3d").innerHTML = `<p style="padding:16px">The 3D view could not be loaded in this browser. The flat map below shows the same shelves.</p>`; console.error(e); });
+}
+$("views").addEventListener("click", e => { const b = e.target.closest("button"); if (b && room3d && room3d.view) room3d.view(b.dataset.v); });
 document.querySelector(".tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) showTab(t.dataset.tab); });
 $("diagrams").addEventListener("click", e => { const b = e.target.closest(".shelf"); if (b) { set({ shelf: b.dataset.shelf, area: "", q: "", dups: false }); showTab("books"); window.scrollTo({ top: 0 }); } });
 // Topics: UMAP scatter of the book embeddings, coloured by Leiden cluster
