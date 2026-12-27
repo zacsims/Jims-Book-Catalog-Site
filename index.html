@@ -48,6 +48,15 @@ th[aria-sort] { color: var(--accent); }
 td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 td.t { width: 52%; } td.s { white-space: nowrap; text-align: right; } th.s { text-align: right; }
 .title { font-weight: 600; }
+.tbtn { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 600; color: inherit; text-align: left; cursor: pointer; }
+.tbtn:hover { color: var(--accent); text-decoration: underline; }
+tr.detail td { background: var(--panel); padding: 14px 16px 16px; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; }
+.detail p { margin: 0 0 10px; max-width: 75ch; line-height: 1.5; }
+.detail .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 0 4px; }
+.detail a, .detail .linkbtn { color: var(--accent); font-size: 14px; }
+.detail .nb { display: block; background: none; border: 0; padding: 3px 0; color: var(--accent); cursor: pointer; font-size: 14px; text-align: left; }
+.detail .nb span { color: var(--muted); }
+.detail .muted { color: var(--muted); }
 .unread { font-style: italic; font-weight: 400; color: var(--muted); }
 .note { display: block; font-size: 13px; color: var(--muted); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 .chip { display: inline-block; background: var(--chip); border: 0; border-radius: 5px; padding: 2px 8px;
@@ -231,7 +240,7 @@ const groups = {};
 books.forEach(b => { if (b.group) (groups[b.group] = groups[b.group] || []).push(b); });
 
 const $ = id => document.getElementById(id);
-const state = { q: "", shelf: "", area: "", dups: false, sort: "shelf", dir: 1, limit: 200 };
+const state = { q: "", shelf: "", area: "", dups: false, sort: "shelf", dir: 1, limit: 200, open: null };
 
 // Header
 const readable = books.filter(b => !b.unread).length;
@@ -260,15 +269,38 @@ function matches() {
   return out;
 }
 
+function detailHTML(b) {
+  if (!window.DETAILS) {
+    if (!detailHTML.loading) { detailHTML.loading = true; const sc = document.createElement("script");
+      sc.src = "details.js?v=" + Math.floor(Date.now() / 36e5); sc.onload = render; document.head.appendChild(sc); }
+    return `<span class="muted">Loading…</span>`;
+  }
+  const d = window.DETAILS[b.title + "|" + b.author], E = window.EMBED || {}, p = E.pts && E.pts[b.i];
+  const near = ((E.near && E.near[b.i]) || []).map(i => books[i]);
+  let h = "";
+  if (d) {
+    h += d[0] ? `<p>${esc(d[0])}</p>` : `<p class="muted">No description found.</p>`;
+    if (d[5].length) h += `<p class="muted">Subjects: ${esc(d[5].join(", "))}</p>`;
+    h += `<p>ISBN: ${d[1] ? esc(d[1]) + ` <span class="muted">(one edition; may not be the copy on the shelf)</span>` : `<span class="muted">not found</span>`}</p>`;
+    h += `<p><a href="https://openlibrary.org${esc(d[2])}" target="_blank" rel="noopener">Open Library record: ${esc(d[3])}${d[4] ? " (" + d[4] + ")" : ""}</a></p>`;
+  } else h += `<p class="muted">No description or ISBN found for this book.</p>`;
+  if (p) h += `<div class="lbl">Topic group</div><span class="sw" style="background:${colour(p[2])}"></span> ${esc(E.clusters[p[2]].name)} · <button class="linkbtn" data-map="${b.i}">Show on the topics map</button>`;
+  if (near.length) h += `<div class="lbl">Closest books</div>` + near.map(o =>
+    `<button class="nb" data-goto="${o.i}">${esc(o.title)} <span>${o.author ? "· " + esc(o.author) + " " : ""}· ${o.shelf}</span></button>`).join("");
+  return h;
+}
+
 function render() {
   const out = matches(), shown = out.slice(0, state.limit);
   $("rows").innerHTML = shown.map(b => {
     const others = b.group ? groups[b.group].filter(o => o !== b).map(o => o.shelf) : [];
     const notes = [b.notes, others.length ? "Another copy on " + [...new Set(others)].join(", ") + (others.includes(b.shelf) ? " (two on this shelf)" : "") : ""].filter(Boolean).join(" · ");
-    return `<tr><td class="t"><span class="title${b.unread ? " unread" : ""}">${b.unread ? "Unreadable spine" : esc(b.title)}</span>` +
+    return `<tr><td class="t">` + (b.unread ? `<span class="title unread">Unreadable spine</span>`
+        : `<button class="tbtn title" data-open="${b.i}" aria-expanded="${state.open === b.i}">${esc(b.title)}</button>`) +
       (notes ? `<span class="note">${esc(notes)}</span>` : "") + `</td><td>${esc(b.author)}</td>` +
       `<td class="s"><button class="chip" data-shelf="${b.shelf}" title="${esc(unitInfo[unitOf(b.shelf)].area + ": " + unitInfo[unitOf(b.shelf)].name)}">${b.shelf}</button>` +
-      (b.layer !== "single" ? `<span class="layer">${b.layer} row</span>` : "") + `</td></tr>`;
+      (b.layer !== "single" ? `<span class="layer">${b.layer} row</span>` : "") + `</td></tr>` +
+      (state.open === b.i ? `<tr class="detail"><td colspan="3">${detailHTML(b)}</td></tr>` : "");
   }).join("");
   const filtered = state.q || state.shelf || state.area || state.dups;
   $("count").textContent = filtered ? `${out.length.toLocaleString()} of ${books.length.toLocaleString()} entries` : `${books.length.toLocaleString()} entries`;
@@ -281,7 +313,7 @@ function render() {
   document.querySelectorAll("th").forEach(th => th.dataset.k === state.sort
     ? th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending") : th.removeAttribute("aria-sort"));
 }
-function set(patch) { Object.assign(state, { limit: 200 }, patch); render(); }
+function set(patch) { Object.assign(state, { limit: 200, open: null }, patch); render(); }
 
 // Shelf map
 const seq = (u, n) => Array.from({ length: n }, (_, i) => `${u}-${i + 1}`);
@@ -433,7 +465,13 @@ $("dups").addEventListener("change", e => set({ dups: e.target.checked }));
 $("clear").addEventListener("click", () => set({ q: "", shelf: "", area: "", dups: false }));
 $("more").addEventListener("click", () => { state.limit += 500; render(); });
 $("areas").addEventListener("click", e => { const b = e.target.closest(".area"); if (b) set({ area: state.area === b.dataset.area ? "" : b.dataset.area, shelf: "" }); });
-$("rows").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { set({ shelf: c.dataset.shelf, area: "", q: "" }); window.scrollTo({ top: 0 }); } });
+$("rows").addEventListener("click", e => {
+  const c = e.target.closest(".chip"), o = e.target.closest("[data-open]"), g = e.target.closest("[data-goto]"), m = e.target.closest("[data-map]");
+  if (c) { set({ shelf: c.dataset.shelf, area: "", q: "" }); window.scrollTo({ top: 0 }); }
+  else if (o) { state.open = state.open === +o.dataset.open ? null : +o.dataset.open; render(); }
+  else if (g) { const t = books[+g.dataset.goto]; set({ q: t.title, shelf: "", area: "", dups: false, open: t.i }); window.scrollTo({ top: 0 }); }
+  else if (m) { showTab("topics"); selectBook(ptOf[+m.dataset.map]); window.scrollTo({ top: 0 }); }
+});
 document.querySelector("thead").addEventListener("click", e => { const th = e.target.closest("th"); if (th) set({ sort: th.dataset.k, dir: state.sort === th.dataset.k ? -state.dir : 1 }); });
 render();
 </script>
