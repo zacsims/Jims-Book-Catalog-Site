@@ -7,6 +7,7 @@ const RW = 3.7, RL = 4.5;                      // x: attic-door wall (0) to oak 
 const KH = 2.3, CT = 2.72, SL = 1.0;           // knee-wall height, flat ceiling height, how far in the slope runs
 const C0 = 0.7, C1 = 2.4, COH = 2.0, CD = 0.8; // closet opening and depth
 const CI0 = 0.55, CI1 = 2.55;                  // closet interior, a little wider than the opening
+const EX0 = RW + 1.9, EZ0 = 0.5, EW = 3.3, ED = 3.3, EH = 2.45, EX1 = EX0 + EW, EZ1 = EZ0 + ED;   // Engineering library: a separate room, drawn beside the office
 const AD0 = RL - 1.1, AD1 = RL - 0.35, ADH = 1.35;   // attic door on the west wall
 const FALLBACK = [0xf4f1ea, 0x1d1d1f, 0xb03a2e, 0x2c5f9e, 0xd9822b, 0xe2b93b, 0x2e7d5b, 0x7f8c8d, 0x6c4a8a, 0xe8dcc4, 0x34495e];
 
@@ -22,13 +23,14 @@ export function init(el, books, spines, onPick) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(v("--panel") || "#fffdf8");
   const camera = new THREE.PerspectiveCamera(46, 1, 0.05, 60);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.minDistance = 0.4; controls.maxDistance = 16;
+  controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.minDistance = 0.4; controls.maxDistance = 22;
 
   scene.add(new THREE.HemisphereLight(0xfff8ee, 0xb7a58c, 1.55));
   const sun = new THREE.DirectionalLight(0xfff4e2, 1.5); sun.position.set(RW / 2 + 0.9, 7, RL / 2 - 1.6); sun.target.position.set(RW / 2 - 0.3, 0, RL / 2 + 0.2);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.012;
-  Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 4.2, bottom: -4.2, near: 1, far: 12 }); sun.shadow.camera.updateProjectionMatrix(); scene.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.012;
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 16 }); sun.shadow.camera.updateProjectionMatrix(); scene.add(sun, sun.target);
   const lamp = new THREE.PointLight(0xffd9a0, 5, 7, 1.6); lamp.position.set(RW / 2, CT - 0.3, RL / 2); scene.add(lamp);
+  const lamp2 = new THREE.PointLight(0xfff1d8, 5, 7, 1.6); lamp2.position.set(EX0 + EW / 2, EH - 0.25, EZ0 + ED / 2); scene.add(lamp2);
 
   const mats = {};
   const mat = (c, o) => o ? new THREE.MeshLambertMaterial({ color: c, ...o }) : (mats[c] ||= new THREE.MeshLambertMaterial({ color: c }));
@@ -81,7 +83,7 @@ export function init(el, books, spines, onPick) {
     else row(g, front, x0, x1, y, clear, d, d - 0.02, allFlat);
   }
   // wooden bookcase: bays side by side, each a list of shelf codes from the top down; `top` = books on top
-  function bookcase(g, { w, h, d, colour, bays, top }) {
+  function bookcase(g, { w, h, d, colour, bays, top, piles }) {
     const m = mat(colour), T = 0.022, base = 0.08, bw = w / bays.length;
     box(g, -w / 2, 0, 0, w, h, 0.01, m); box(g, -w / 2, 0, 0, T, h, d, m); box(g, w / 2 - T, 0, 0, T, h, d, m); box(g, -w / 2, h - T, 0, w, T, d, m);
     box(g, -w / 2 + T, 0, d - 0.03, w - 2 * T, base - T, 0.02, m);
@@ -94,7 +96,7 @@ export function init(el, books, spines, onPick) {
         shelf(g, code, -w / 2 + b * bw + T + 0.004, -w / 2 + (b + 1) * bw - T - 0.004, y, step - T - 0.008, d);
       });
     });
-    if (top) shelf(g, top, -w / 2 + 0.01, w / 2 - 0.01, h, 0.3, d);
+    if (top) shelf(g, top, -w / 2 + 0.01, w / 2 - 0.01, h, 0.3, d, !!piles);
   }
   // open metal rack: four posts and thin shelves at the given heights (top down); the top shelf is open above
   function rack(g, { w, d, colour, posts, codes, ys, top, wire }) {
@@ -221,6 +223,37 @@ export function init(el, books, spines, onPick) {
     box(at, x0, y - 0.018, 0, x1 - x0, 0.018, 0.28, wm); shelf(at, `A-${i + 1}`, x0 + 0.01, x1 - 0.01, y, i === 0 ? 0.2 : 0.26, 0.28, i === 0); });
   shelf(place(-0.001, 2.62 - 0.75 - 0.3, -Math.PI / 2), "AF", -0.14, 0.14, 0, 0.4, 0.26, true);
 
+  // ---- Engineering library: a separate room. Facing the three brown bookcases, the grey one is on the left wall, the window on the right ----
+  {
+    const ew = mat(0xf1efe9), ec = new THREE.Vector3(EX0 + EW / 2, 1.2, EZ0 + ED / 2), BROWN = 0x6a3d28, GREY = 0x6b625c;
+    const CL0 = ED - 1.52, CL1 = ED - 0.92, RD0 = 0.35, RD1 = 1.17;          // closet door and room door, measured along the left wall from the front
+    shapeWall(rect(0, 0, EW, EH), [], EX0, EZ0, 0, ew);                                                // front wall
+    shapeWall(rect(0, 0, EW, EH), [], EX1, EZ1, Math.PI, ew);                                          // wall with the brown bookcases
+    shapeWall(rect(0, 0, ED, EH), [], EX0, EZ1, Math.PI / 2, ew);                                      // window wall
+    shapeWall(rect(0, 0, ED, EH), [], EX1, EZ0, -Math.PI / 2, ew);                                     // wall with the doors and the grey bookcase
+    quad([EX0, EH, EZ0], [EX1, EH, EZ0], [EX1, EH, EZ1], [EX0, EH, EZ1], ceilM, ec);
+    flat(EX0, EZ0, EX1, EZ1, 0, mat(0xe4ddcf));
+    for (const [lx, lz] of [[0.3, 0.3], [0.7, 0.7]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.07, 20), mat(0xfff6dc, { emissive: 0xd8c08a })); d.rotation.x = Math.PI / 2; d.position.set(EX0 + EW * lx, EH - 0.004, EZ0 + ED * lz); scene.add(d); }
+    [["EL", 0.76], ["EM", 1.57], ["ER", 2.38]].forEach(([u, off]) =>
+      bookcase(place(EX1 - off, EZ1, Math.PI), { w: 0.8, h: 1.83, d: 0.3, colour: BROWN, bays: [seq(u, 5)], top: u + "-TOP", piles: true }));
+    bookcase(place(EX1, EZ1 - 0.42, -Math.PI / 2), { w: 0.76, h: 1.8, d: 0.3, colour: GREY, bays: [seq("EG", 6)] });
+    const lw = place(EX1, EZ0, -Math.PI / 2);                                  // local x runs from the front wall toward the brown bookcases
+    for (const [a, b, hgt] of [[CL0, CL1, 2.0], [RD0, RD1, 2.03]]) {
+      box(lw, a - 0.07, 0, 0, b - a + 0.14, hgt + 0.07, 0.02, trimM, false); box(lw, a, 0, 0.005, b - a, hgt, 0.03, doorM, false);
+      const pw = b - a - 0.2; box(lw, a + 0.1, 1.08, 0.03, pw, hgt - 1.2, 0.008, mat(0xeceae3), false); box(lw, a + 0.1, 0.14, 0.03, pw, 0.8, 0.008, mat(0xeceae3), false);
+      box(lw, a + 0.05, 0.96, 0.035, 0.035, 0.09, 0.05, mat(0xc9a84a), false);
+    }
+    box(lw, CL0 - 0.07, 2.1, 0, CL1 - CL0 + 0.14, 0.33, 0.02, trimM, false);                           // louvred panel over the closet door
+    for (let i = 0; i < 5; i++) box(lw, CL0 + 0.08, 2.15 + i * 0.045, 0.025, CL1 - CL0 - 0.16, 0.02, 0.008, mat(0x6f6c66), false);
+    const wn = place(EX0, EZ1, Math.PI / 2);                                   // local x runs from the brown wall toward the front
+    box(wn, 0.95, 0.95, 0, 1.6, 1.25, 0.03, trimM, false); box(wn, 1.01, 1.01, 0.012, 1.48, 1.13, 0.025, mat(0xcfe4f2), false); box(wn, 1.01, 1.4, 0.02, 1.48, 0.74, 0.03, mat(0xe7e5e0), false);
+    const fl = place(EX0, EZ0, 0), cab = mat(0xdedbd3), frame = mat(0x1c1a1a);
+    box(fl, 0.06, 0, ED - 1.3, 0.5, 0.7, 0.72, cab); box(fl, 0.06, 0.705, ED - 1.3, 0.5, 0.7, 0.72, mat(0xe9e7e1));     // two stacked white cabinets
+    box(fl, 0.06, 0, ED - 2.08, 0.48, 0.74, 0.72, mat(0x7a4a2c));                                                        // wooden dresser under the window
+    box(fl, 0.9, 0.24, 0.08, 1.7, 0.1, 0.8, frame); box(fl, 0.9, 0.34, 0.1, 1.7, 0.12, 0.76, mat(0x7c3b30)); box(fl, 0.9, 0.34, 0.06, 1.7, 0.5, 0.06, frame);  // futon
+    for (const fx of [0.9, 2.54]) for (const fz of [0.08, 0.82]) box(fl, fx, 0, fz, 0.06, 0.24, 0.06, frame);
+  }
+
   // labels
   function label(text, x, y, z) {
     const c = document.createElement("canvas"); c.width = 256; c.height = 96; const k = c.getContext("2d");
@@ -232,7 +265,8 @@ export function init(el, books, spines, onPick) {
   }
   [["X", 0.35, 2.2, RL - 3.97], ["B", 0.35, 2.2, RL - 3.15], ["W", 0.52, 1.62, RL - 1.97], ["H1", 0.32, 2.42, 1.6], ["P", RW - 0.35, 2.2, 0.5], ["CH", RW - 0.36, 2.25, 1.3],
    ["OK", RW - 0.36, 1.85, 2.63], ["BK", RW - 0.36, 2.0, 3.97], ["H2", RW - 0.32, 2.42, 2.2], ["D", RW / 2, 1.0, 0.92], ["C", (CI0 + CI1) / 2, 2.12, RL + CD - 0.3], ["H3", (C0 + C1) / 2, 2.5, RL - 0.2],
-   ["A", -0.2, 1.75, 3.0], ["AF", -0.2, 0.6, 1.57]].forEach(a => label(...a));
+   ["A", -0.2, 1.75, 3.0], ["AF", -0.2, 0.6, 1.57],
+   ["EG", EX1 - 0.36, 2.0, EZ1 - 0.42], ["EL", EX1 - 0.76, 2.32, EZ1 - 0.3], ["EM", EX1 - 1.57, 2.32, EZ1 - 0.3], ["ER", EX1 - 2.38, 2.32, EZ1 - 0.3]].forEach(a => label(...a));
 
   // every book as one instanced mesh, in its own spine colour
   scene.updateMatrixWorld(true);
@@ -247,13 +281,15 @@ export function init(el, books, spines, onPick) {
 
   const draw = () => renderer.render(scene, camera);
   const VIEWS = {
-    all: [[RW / 2 - 0.6, 5.6, -4.3], [RW / 2 - 0.5, 0.7, RL / 2 + 0.3]],
+    all: [[RW + 0.6, 7.6, -6.2], [RW + 0.7, 0.5, RL / 2 + 0.2]],
+    office: [[RW / 2 - 0.6, 5.6, -4.3], [RW / 2 - 0.5, 0.7, RL / 2 + 0.3]],
+    eng: [[EX0 + EW / 2 - 0.5, 1.75, EZ0 + 0.15], [EX0 + EW / 2 + 0.25, 1.05, EZ1]],
     stand: [[RW / 2 + 0.1, 1.72, 0.25], [RW / 2 - 0.05, 1.42, RL]],
     attic: [[RW - 0.35, 1.6, 2.5], [0, 1.0, 2.2]],
     oak: [[0.4, 1.6, 2.35], [RW, 1.0, 2.3]],
     closet: [[(C0 + C1) / 2, 1.62, RL - 1.95], [(C0 + C1) / 2, 0.98, RL + 0.6]],
     nook: [[-2.7, 1.5, 3.4], [0, 0.75, 2.5]],
-    top: [[RW / 2 - 0.6, 10.5, RL / 2 + 0.01], [RW / 2 - 0.6, 0, RL / 2]],
+    top: [[RW + 0.7, 13.5, RL / 2 + 0.01], [RW + 0.7, 0, RL / 2]],
   };
   function view(name) { const [p, t] = VIEWS[name] || VIEWS.all; camera.position.set(...p); controls.target.set(...t); controls.update(); draw(); }
   function resize() { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); draw(); }
