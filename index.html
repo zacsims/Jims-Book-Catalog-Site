@@ -183,8 +183,8 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
 
   <div id="view-map" class="map ui" role="tabpanel" aria-labelledby="tab-map" hidden>
     <h2>The room in 3D</h2>
-    <p>A model of the office and the attic nook, with every shelf filled according to how many books are catalogued on it. Drag to turn it, scroll or pinch to zoom, right-drag or two fingers to slide. Point at a shelf to see its code and click it to list its books. Sizes and the exact spots of the desk and doors are estimates, not measurements.</p>
-    <div class="views" id="views"><button data-v="all">Whole room</button><button data-v="attic">Attic-door wall</button><button data-v="oak">Oak wall</button><button data-v="closet">Closet</button><button data-v="nook">Attic</button><button data-v="top">From above</button></div>
+    <p>A model of the office and the attic nook, built from the overview photos. Every catalogued book is there as a block in its real spine colour, in roughly the order it sits on its shelf. Drag to turn, scroll or pinch to zoom, right-drag or two fingers to slide. Point at a book to see its title and click it to open its profile. Sizes are estimates, not measurements, and a book whose spine could not be found in its photo gets a stand-in colour.</p>
+    <div class="views" id="views"><button data-v="all">Whole room</button><button data-v="stand">From the window</button><button data-v="attic">Attic-door wall</button><button data-v="oak">Oak wall</button><button data-v="closet">Closet</button><button data-v="nook">Attic</button><button data-v="top">From above</button></div>
     <div id="room3d"></div>
     <h2>The room from above</h2>
     <p>The office seen from the ceiling, window at the top. Each wall lists its bookcases in the order you meet them.</p>
@@ -394,8 +394,12 @@ let room3d = null;
 function load3d() {
   if (room3d) { if (room3d.resize) room3d.resize(); return; }
   room3d = {};
-  import("./room3d.js?v=" + Math.floor(Date.now() / 36e5)).then(m => {
-    room3d = m.init($("room3d"), count, code => { set({ shelf: code, area: "", q: "", dups: false }); showTab("books"); window.scrollTo({ top: 0 }); });
+  const v = "?v=" + Math.floor(Date.now() / 36e5), sc = document.createElement("script");
+  sc.src = "spines.js" + v; document.head.appendChild(sc);
+  Promise.all([import("./room3d.js" + v), new Promise((ok, no) => { sc.onload = ok; sc.onerror = no; })]).then(([m]) => {
+    room3d = m.init($("room3d"), books, window.SPINES, b => {
+      set(b.unread ? { shelf: b.shelf, area: "", q: "", dups: false } : { q: b.title, shelf: "", area: "", dups: false, open: b.i });
+      showTab("books"); window.scrollTo({ top: 0 }); });
     window.room3d = room3d;
   }).catch(e => { $("room3d").innerHTML = `<p style="padding:16px">The 3D view could not be loaded in this browser. The flat map below shows the same shelves.</p>`; console.error(e); });
 }
