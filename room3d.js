@@ -98,7 +98,7 @@ export function init(el, counts, onPick) {
   const AD0 = 3.45, AD1 = 4.15, ADH = 1.35;                                              // attic door opening on the west wall
   wall(0, RH / 2, AD0 / 2, AD0, RH, Math.PI / 2); wall(0, RH / 2, (AD1 + RL) / 2, RL - AD1, RH, Math.PI / 2);
   wall(0, (ADH + RH) / 2, (AD0 + AD1) / 2, AD1 - AD0, RH - ADH, Math.PI / 2);
-  const C0 = 0.5, C1 = 2.7, CH = 2.0, CD = 0.7;                                          // closet opening on the south wall
+  const C0 = 0.5, C1 = 2.7, CH = 2.0, CD = 1.0;                                          // closet opening on the south wall
   wall(C0 / 2, RH / 2, RL, C0, RH, Math.PI); wall((C1 + RW) / 2, RH / 2, RL, RW - C1, RH, Math.PI);
   wall((C0 + C1) / 2, (CH + RH) / 2, RL, C1 - C0, RH - CH, Math.PI);
   wall(3.3, 1.0, RL - 0.01, 0.8, 2.0, Math.PI, mat(dark ? 0x8a7a62 : 0xf7f3ea));         // room door
@@ -131,8 +131,8 @@ export function init(el, counts, onPick) {
   [1.42, 1.13, 0.84].forEach((y, i) => { board(-cw, 0, y); shelf(cl, `CL-${i + 1}`, -cw + 0.02, -0.02, y, 0.26, cd); });
   [1.5, 1.28, 1.06, 0.84].forEach((y, i) => { board(0, cw, y); shelf(cl, `CR-${i + 1}`, 0.02, cw - 0.02, y, 0.19, cd); });
   [0.56, 0.28, 0.0].forEach((y, i) => { if (y) board(-cw, cw, y); shelf(cl, `CB-${i + 1}`, -cw + 0.02, cw - 0.02, y + 0.001, 0.25, cd, 2); });
-  shelf(place(0.95, RL - 0.45, Math.PI), "CFL", -0.16, 0.16, 0, 0.5, 0.3, 1, true);
-  shelf(place(2.25, RL - 0.45, Math.PI), "CFR", -0.16, 0.16, 0, 0.5, 0.3, 1, true);
+  shelf(place(C0 + 0.2, RL + CD - cd - 0.03, Math.PI), "CFL", -0.16, 0.16, 0, 0.5, 0.3, 1, true);
+  shelf(place(C1 - 0.2, RL + CD - cd - 0.03, Math.PI), "CFR", -0.16, 0.16, 0, 0.5, 0.3, 1, true);
   // Attic, through the small door
   const AW = 2.3, az0 = 1.3, az1 = RL;
   const af = new THREE.Mesh(new THREE.PlaneGeometry(AW, az1 - az0), mat(dark ? 0x57493a : 0xb89b74)); af.rotation.x = -Math.PI / 2; af.position.set(-AW / 2, 0, (az0 + az1) / 2); scene.add(af);
@@ -143,7 +143,7 @@ export function init(el, counts, onPick) {
   shelf(place(-0.02, 1.65, -Math.PI / 2), "AF", -0.14, 0.14, 0, 0.4, 0.3, 1, true);
 
   [["X", 0.25, 2.5, 0.5], ["B", 0.25, 2.5, 1.4], ["W", 0.3, 2.5, 2.6], ["H1", 0.2, 2.75, 3.3], ["P", RW - 0.25, 2.5, 0.5], ["CH", RW - 0.25, 2.5, 1.4],
-   ["OK", RW - 0.25, 2.5, 2.78], ["BK", RW - 0.25, 2.5, 4.15], ["H2", RW - 0.2, 2.75, 3.4], ["D", 2.0, 1.25, 1.8], ["C", 1.6, 2.02, RL + 0.35], ["H3", 1.6, 2.75, RL - 0.1],
+   ["OK", RW - 0.25, 2.5, 2.78], ["BK", RW - 0.25, 2.5, 4.15], ["H2", RW - 0.2, 2.75, 3.4], ["D", 2.0, 1.25, 1.8], ["C", 1.6, 2.02, RL + CD - 0.3], ["H3", 1.6, 2.75, RL - 0.1],
    ["Attic · A", -0.2, 1.85, 2.65], ["AF", -0.2, 0.7, 1.65], ["Window", RW / 2, 2.25, 0.08], ["Door", 3.3, 2.2, RL - 0.08]].forEach(a => label(...a));
 
   // all the books as one instanced mesh
@@ -161,7 +161,7 @@ export function init(el, counts, onPick) {
     all: [[RW / 2 - 0.5, 5.4, -4.6], [RW / 2 - 0.5, 0.7, RL / 2 + 0.3]],
     attic: [[3.5, 1.75, 2.3], [0, 1.05, 2.3]],
     oak: [[0.5, 1.75, 2.35], [RW, 1.05, 2.35]],
-    closet: [[1.7, 1.9, 0.9], [1.6, 1.0, RL + 0.3]],
+    closet: [[1.6, 1.9, 1.6], [1.6, 0.85, RL + 0.6]],
     nook: [[-2.9, 2.0, 3.2], [0, 0.7, 2.4]],
     top: [[RW / 2 - 0.6, 11, RL / 2 + 0.01], [RW / 2 - 0.6, 0, RL / 2]],
   };
