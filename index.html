@@ -426,6 +426,7 @@ function selectBook(p) {
   const b = p.b, sim = (EM.near[b.i] || []).filter(i => ptOf[i]);
   $("detail").innerHTML = `<h3>${esc(b.title)}</h3><div class="by">${esc(b.author)}</div>` +
     `<button class="chip" data-shelf="${b.shelf}">${b.shelf}</button> &nbsp;<span class="sw" style="background:${colour(p.c)}"></span> ${esc(EM.clusters[p.c].name)}` +
+    `<div style="margin-top:10px"><button class="linkbtn" data-profile="${b.i}" style="color:var(--accent);font-weight:600;text-align:left">Open full profile: description, photo and ISBN →</button></div>` +
     `<div class="sim">Closest books</div>` + sim.map(i => `<button class="simbtn" data-i="${i}">${esc(books[i].title)}</button>`).join("");
   drawPlot();
 }
@@ -458,6 +459,8 @@ $("legend").addEventListener("click", e => { const b = e.target.closest(".lg"); 
 $("detail").addEventListener("click", e => {
   const s = e.target.closest(".simbtn"), c = e.target.closest(".chip");
   if (s) selectBook(ptOf[s.dataset.i]);
+  const f = e.target.closest("[data-profile]");
+  if (f) { const t = books[+f.dataset.profile]; set({ q: t.title, shelf: "", area: "", dups: false, open: t.i }); showTab("books"); window.scrollTo({ top: 0 }); }
   if (c) { set({ shelf: c.dataset.shelf, area: "", q: "", dups: false }); showTab("books"); window.scrollTo({ top: 0 }); }
 });
 addEventListener("resize", resizePlot); if (dark.addEventListener) dark.addEventListener("change", () => { drawLegend(); drawPlot(); });
