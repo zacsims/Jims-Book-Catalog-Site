@@ -254,22 +254,6 @@ export function init(el, books, spines, onPick) {
     for (const fx of [0.9, 2.54]) for (const fz of [0.08, 0.82]) box(fl, fx, 0, fz, 0.06, 0.24, 0.06, frame);
   }
 
-  // ---- pennants on the office wall by the closet: Giants, 49ers, Grateful Dead, Cal ----
-  function pennant(g, x, y, w, text, fill, edge, ink, dye) {
-    const c = document.createElement("canvas"); c.width = 384; c.height = 144; const k = c.getContext("2d");
-    k.beginPath(); k.moveTo(4, 4); k.lineTo(380, 72); k.lineTo(4, 140); k.closePath();
-    if (dye) { const gr = k.createRadialGradient(110, 72, 4, 110, 72, 290); ["#f4d03f", "#e67e22", "#c0392b", "#7d3c98", "#2471a3"].forEach((col, i) => gr.addColorStop(i / 4, col)); k.fillStyle = gr; } else k.fillStyle = fill;
-    k.fill(); k.save(); k.clip(); k.fillStyle = edge; k.fillRect(0, 0, 26, 144); k.restore();
-    k.fillStyle = ink; k.font = `700 ${text.length > 8 ? 30 : 44}px Georgia, serif`; k.textBaseline = "middle"; k.fillText(text, 40, 74, 250);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(unitPlane, new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.5 }));
-    m.scale.set(w, w * 0.375, 1); m.position.set(x + w / 2, y, 0.012); m.rotation.z = (rand() - 0.5) * 0.12; g.add(m);
-  }
-  pennant(south, 0.42, 2.34, 0.4, "GIANTS", "#1d1d1b", "#f4793b", "#f4793b");
-  pennant(south, 0.84, 2.3, 0.4, "NINERS", "#a71930", "#b3995d", "#e6cf96");
-  pennant(south, RW - 0.6, 1.82, 0.44, "GRATEFUL DEAD", "", "#f3ead2", "#fffaf0", true);
-  pennant(south, RW - 0.6, 1.58, 0.44, "GO BEARS", "#041e42", "#fdb515", "#fdb515");
-
   // labels
   function label(text, x, y, z) {
     const c = document.createElement("canvas"); c.width = 256; c.height = 96; const k = c.getContext("2d");
