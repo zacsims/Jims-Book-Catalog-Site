@@ -199,8 +199,14 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   Shelves are numbered from the top down; TOP means the books on top of a bookcase.</footer>
 </div>
 
-<script src="data.js"></script>
-<script src="embed.js"></script>
+<div id="err" class="ui" hidden style="position:fixed;left:0;right:0;bottom:0;background:#8a1c1c;color:#fff;padding:10px 16px;font-size:14px;z-index:9"></div>
+<script>
+// Show script errors on the page, and reload the data files at most hourly so they never lag behind the page.
+addEventListener("error", e => { const b = document.getElementById("err"); b.hidden = false;
+  b.textContent = "Something went wrong loading this page: " + (e.message || "a file failed to load") + ". Try a hard refresh."; }, true);
+const v = Math.floor(Date.now() / 36e5);
+document.write(`<script src="data.js?v=${v}"><\/script><script src="embed.js?v=${v}"><\/script>`);
+</script>
 <script>
 const AREAS = [
   ["Attic-door wall", { H1: "High wall shelf", W: "Wire rack", B: "Light wood bookcase by the rack", X: "Light wood bookcase by the window" }],
@@ -414,7 +420,7 @@ $("detail").addEventListener("click", e => {
   if (s) selectBook(ptOf[s.dataset.i]);
   if (c) { set({ shelf: c.dataset.shelf, area: "", q: "", dups: false }); showTab("books"); window.scrollTo({ top: 0 }); }
 });
-addEventListener("resize", resizePlot); dark.addEventListener("change", () => { drawLegend(); drawPlot(); });
+addEventListener("resize", resizePlot); if (dark.addEventListener) dark.addEventListener("change", () => { drawLegend(); drawPlot(); });
 drawLegend(); selectBook(null);
 
 if (location.hash === "#map") showTab("map");
