@@ -8,12 +8,18 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <style>
 :root {
-  --bg: #f6f3ec; --panel: #fffdf8; --ink: #24211c; --muted: #6f685c; --line: #ddd6c8;
-  --accent: #8a3b1e; --accent-soft: #f1e2d6; --chip: #ece6d9;
+  --bg: #f2ead8; --panel: #fbf6e9; --ink: #2b2118; --muted: #6b5e4d; --line: #d6c9ae;
+  --accent: #7b2d1e; --accent-soft: #efdcc8; --chip: #e8dcc2;
+  --green: #1f3a2e; --green-2: #17291f; --gold: #d3b06a; --on-green: #f1e7cf; --on-green-muted: #b9c2ad;
+  --wood: #7a5433; --wood-2: #5c3d24; --rule-red: #b5483a; --rule-blue: #b9c9d6;
+  --type: "American Typewriter", "Courier Prime", "Courier New", Courier, monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1b1916; --panel: #24211d; --ink: #ece7dc; --muted: #a39b8c; --line: #3a362f;
-    --accent: #e39a73; --accent-soft: #3a2a21; --chip: #322e28; }
+  :root { --bg: #181411; --panel: #221c17; --ink: #ece2cf; --muted: #a8997f; --line: #3e3429;
+    --accent: #e2a172; --accent-soft: #3a291d; --chip: #33291f;
+    --green: #16271f; --green-2: #0f1b15; --gold: #cfab63; --on-green: #ece2cf; --on-green-muted: #9aa590;
+    --wood: #6a4a2f; --wood-2: #49321f; --rule-red: #a8493c; --rule-blue: #3c4a55; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink);
@@ -162,13 +168,109 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   td { display: block; border: 0; padding: 1px 2px; width: auto !important; text-align: left !important; }
   td.s { margin-top: 5px; } .layer { display: inline; margin-left: 6px; }
 }
+
+/* ---- Library theme: green cloth and gilt header, index-card tabs, card-catalogue drawers, call-number labels ---- */
+body { font-family: var(--serif); }
+header { background: var(--green); color: var(--on-green); padding: 30px 0 0;
+  box-shadow: 0 0 0 100vmax var(--green); clip-path: inset(0 -100vmax); position: relative; }
+header::before { content: ""; position: absolute; left: -100vmax; right: -100vmax; top: 8px; height: 5px;
+  border-top: 1px solid var(--gold); border-bottom: 2px solid var(--gold); opacity: .8; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand svg { flex: none; width: 46px; height: 46px; color: var(--gold); }
+h1 { font-family: var(--serif); font-size: 36px; font-weight: 600; letter-spacing: .01em; color: var(--gold);
+  text-shadow: 0 1px 0 rgba(0,0,0,.45); margin: 0; }
+.sub { color: var(--on-green-muted); font-style: italic; margin-top: 2px; }
+.tabs { border-bottom: 0; gap: 6px; margin-top: 22px; padding-left: 4px; }
+.tab { font-family: var(--serif); font-size: 16px; color: var(--on-green); background: rgba(255,255,255,.08);
+  border: 1px solid rgba(211,176,106,.35); border-bottom: 0; border-radius: 9px 9px 0 0; margin: 0; padding: 9px 20px 8px; }
+.tab:hover { background: rgba(255,255,255,.16); }
+.tab[aria-selected="true"] { background: var(--bg); color: var(--accent); border-color: var(--bg); font-weight: 600; }
+.tab:focus-visible { outline-color: var(--gold); }
+
+.areas { gap: 14px; margin: 22px 0 8px; }
+.area { position: relative; font-family: var(--serif); font-size: 14px; text-align: center; color: var(--ink);
+  border: 7px solid transparent; border-radius: 6px; padding: 9px 10px 20px;
+  background: linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(175deg, var(--wood), var(--wood-2)) border-box;
+  box-shadow: inset 0 0 0 1px var(--gold), 0 2px 5px rgba(0,0,0,.22); }
+.area b { font-family: var(--serif); font-size: 24px; }
+.area::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 34px; height: 9px; margin-left: -17px;
+  border-radius: 0 0 9px 9px; background: linear-gradient(#e6c987, #a8843f); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.area:hover { border-color: transparent; filter: brightness(1.04); }
+.area[aria-pressed="true"] { border-color: transparent;
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)) padding-box,
+    linear-gradient(175deg, var(--accent), var(--wood-2)) border-box; }
+
+.controls { border-bottom: 3px double var(--line); }
+input[type=search], select { border-radius: 4px; border-color: var(--wood); }
+input[type=search] { font-family: var(--serif); }
+th { font-family: var(--serif); font-variant: small-caps; text-transform: none; font-size: 15px; letter-spacing: .08em;
+  border-bottom: 2px solid var(--ink); }
+td { border-bottom: 1px dotted var(--line); }
+.title, .tbtn { font-family: var(--serif); }
+td:nth-child(2) { font-style: italic; }
+
+/* Shelf codes look like typed call-number labels */
+.chip, .code { font-family: var(--type); font-size: 13px; font-weight: 400; background: #fffdf6; color: #2b2118;
+  border: 1px solid #b9ab8d; border-radius: 2px; padding: 2px 7px; box-shadow: 0 1px 0 rgba(0,0,0,.12); letter-spacing: .02em; }
+.chip:hover { background: #fff; color: var(--accent); border-color: var(--accent); }
+
+/* A book's profile is a catalogue card: red head rule, typed headings, punched hole */
+tr.detail td { font-family: var(--serif); font-size: 15px; background: var(--panel); border: 1px solid var(--line);
+  border-top: 0; box-shadow: inset 0 3px 0 var(--panel), inset 0 4px 0 var(--rule-red), 0 2px 6px rgba(0,0,0,.12);
+  padding: 20px 20px 34px; position: relative; }
+tr.detail td::before { content: ""; position: absolute; left: 50%; bottom: 9px; width: 14px; height: 14px; margin-left: -7px;
+  border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+.detail .lbl, #detail .sim, .sv .rowname { font-family: var(--type); letter-spacing: .04em; border-bottom: 1px solid var(--rule-blue); padding-bottom: 2px; }
+.detail .shot img { border-radius: 2px; border: 6px solid #fffdf6; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.detail .shot .hl { margin: 3px; }
+.detail .lbl { overflow: hidden; }
+.linkbtn, .detail .nb, .detail .linkbtn, #detail .simbtn, .sv .unl button, .lg { font-family: var(--serif); }
+#detail { border-top: 3px solid var(--rule-red); border-radius: 3px; }
+#detail h3 { font-family: var(--serif); }
+.more, .views button, .tcontrols button, .sv-head .x { font-family: var(--serif); border-color: var(--wood); border-radius: 4px; }
+.more:hover, .views button:hover, .tcontrols button:hover, .sv-head .x:hover { background: var(--accent-soft); }
+
+/* Shelf map: bookcases in wood */
+.map h2, .sv-head h2 { font-family: var(--serif); }
+.map h2 { font-size: 24px; padding-bottom: 6px; border-bottom: 3px double var(--line); margin-bottom: 10px; }
+.map p, .topics .lead { font-family: var(--serif); font-size: 16px; }
+.unit-name { font-family: var(--serif); font-variant: small-caps; font-size: 15px; letter-spacing: .04em; }
+.units, .stacks { border-bottom: 6px solid var(--wood-2); }
+.units.nofloor { border-bottom: 0; }
+.shelf { font-family: var(--type); font-weight: 400; border: 1.5px solid var(--wood); border-bottom: 6px solid var(--wood);
+  border-radius: 2px; background: var(--bg); }
+.shelf span { font-family: var(--serif); font-style: italic; }
+.shelf:hover { border-color: var(--accent); }
+.shelf.top, .stacks .shelf { border-bottom-style: solid; }
+.wall { border-color: var(--wood); font-family: var(--serif); font-size: 14px; }
+.wall b { font-variant: small-caps; font-size: 16px; letter-spacing: .04em; }
+.diagram, .plan, #room3d, .plotwrap, #legend { border-radius: 4px; }
+#shelfview .sv { border-radius: 4px; border-top: 6px solid var(--green); }
+
+label.check, .count { font-family: var(--serif); font-size: 15px; }
+.note, .layer { font-family: var(--serif); font-style: italic; }
+footer { text-align: center; font-style: italic; border-top: 3px double var(--line); padding-top: 18px; margin-top: 44px; }
+footer::before { content: "\2766"; display: block; font-style: normal; font-size: 22px; color: var(--accent); margin-bottom: 6px; }
+@media (max-width: 620px) {
+  h1 { font-size: 26px; } .brand svg { width: 36px; height: 36px; }
+  .tab { padding: 8px 12px 7px; font-size: 15px; }
+  td { border-bottom: 0; } tr { border-bottom: 1px dotted var(--line); }
+  tr.detail { padding: 0; border-bottom: 0; } tr.detail td { padding: 18px 14px 32px; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Jim's Book Catalog</h1>
-    <p class="sub" id="sub"></p>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M24 13c-4-3.5-10-4.5-17-4v27c7-.5 13 .5 17 4 4-3.500 10-4.500 17-4V9c-7-.5-13 .5-17 4z"/><path d="M24 13v27"/>
+        <path d="M11 16c3 0 6 .6 9 2M11 22c3 0 6 .6 9 2M11 28c3 0 6 .6 9 2M37 16c-3 0-6 .6-9 2M37 22c-3 0-6 .6-9 2M37 28c-3 0-6 .6-9 2" stroke-width="1.3"/>
+      </svg>
+      <div><h1>Jim's Book Catalog</h1>
+      <p class="sub" id="sub"></p></div>
+    </div>
     <div class="tabs ui" role="tablist">
       <button class="tab" role="tab" id="tab-books" data-tab="books" aria-selected="true">Books</button>
       <button class="tab" role="tab" id="tab-map" data-tab="map" aria-selected="false">Shelf map</button>
