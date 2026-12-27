@@ -258,6 +258,15 @@ footer::before { content: "\2766"; display: block; font-style: normal; font-size
   td { border-bottom: 0; } tr { border-bottom: 1px dotted var(--line); }
   tr.detail { padding: 0; border-bottom: 0; } tr.detail td { padding: 18px 14px 32px; }
 }
+
+/* Pennants: a small nod to the Giants, the 49ers, the Grateful Dead and Cal */
+header { position: relative; }
+.pennants { position: absolute; right: 0; top: 30px; display: grid; grid-template-columns: auto auto; gap: 6px 10px; opacity: .85; }
+.pennant { width: 96px; height: 35px; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); transform-origin: 0 50%; }
+.pennant:nth-child(odd) { transform: rotate(-2deg); } .pennant:nth-child(even) { transform: rotate(1.5deg); }
+footer::after { content: ""; display: block; height: 4px; width: 180px; margin: 14px auto 0; border-radius: 2px;
+  background: linear-gradient(90deg, #f4793b 0 25%, #a71930 0 50%, #7d3c98 0 75%, #fdb515 0); opacity: .7; }
+@media (max-width: 760px) { .pennants { display: flex; position: static; margin: 8px 0 12px; gap: 6px; } .pennant { width: 70px; height: 26px; } }
 </style>
 </head>
 <body>
@@ -271,6 +280,7 @@ footer::before { content: "\2766"; display: block; font-style: normal; font-size
       <div><h1>Jim's Book Catalog</h1>
       <p class="sub" id="sub"></p></div>
     </div>
+    <div class="pennants" aria-label="Jim's teams and band"><svg class="pennant p1" viewBox="0 0 120 44" role="img" aria-label="GIANTS pennant"><title>GIANTS</title><path d="M2 2 L118 22 L2 42 Z" fill="#1d1d1b" stroke="#f4793b" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 2 V42" stroke="#f4793b" stroke-width="7"/><text x="13" y="27" fill="#f4793b" font-family="Georgia, serif" font-weight="700" font-size="13" letter-spacing="1.2">GIANTS</text></svg><svg class="pennant p2" viewBox="0 0 120 44" role="img" aria-label="NINERS pennant"><title>NINERS</title><path d="M2 2 L118 22 L2 42 Z" fill="#a71930" stroke="#b3995d" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 2 V42" stroke="#b3995d" stroke-width="7"/><text x="13" y="27" fill="#e6cf96" font-family="Georgia, serif" font-weight="700" font-size="13" letter-spacing="1.2">NINERS</text></svg><svg class="pennant p3" viewBox="0 0 120 44" role="img" aria-label="GRATEFUL DEAD pennant"><title>GRATEFUL DEAD</title><defs><radialGradient id="dye" cx="30%" cy="50%" r="80%"><stop offset="0" stop-color="#f4d03f"/><stop offset=".25" stop-color="#e67e22"/><stop offset=".5" stop-color="#c0392b"/><stop offset=".75" stop-color="#7d3c98"/><stop offset="1" stop-color="#2471a3"/></radialGradient></defs><path d="M2 2 L118 22 L2 42 Z" fill="url(#dye)" stroke="#f3ead2" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 2 V42" stroke="#f3ead2" stroke-width="7"/><text x="13" y="27" fill="#fffaf0" font-family="Georgia, serif" font-weight="700" font-size="8" letter-spacing=".4">GRATEFUL DEAD</text></svg><svg class="pennant p4" viewBox="0 0 120 44" role="img" aria-label="GO BEARS pennant"><title>GO BEARS</title><path d="M2 2 L118 22 L2 42 Z" fill="#041e42" stroke="#fdb515" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 2 V42" stroke="#fdb515" stroke-width="7"/><text x="13" y="27" fill="#fdb515" font-family="Georgia, serif" font-weight="700" font-size="11" letter-spacing=".8">GO BEARS</text></svg></div>
     <div class="tabs ui" role="tablist">
       <button class="tab" role="tab" id="tab-books" data-tab="books" aria-selected="true">Books</button>
       <button class="tab" role="tab" id="tab-map" data-tab="map" aria-selected="false">Shelf map</button>
