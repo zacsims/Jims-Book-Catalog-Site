@@ -58,7 +58,10 @@ tr.detail td { background: var(--panel); padding: 14px 16px 16px; font-family: -
 .detail .nb span { color: var(--muted); }
 [hidden] { display: none !important; }
 .detail .muted { color: var(--muted); }
-.detail .shot { float: right; width: 300px; max-width: 45%; margin: 0 0 10px 18px; text-decoration: none; font-size: 12px; color: var(--muted); }
+.detail .shot { float: right; width: 300px; max-width: 45%; margin: 0 0 10px 18px; background: none; border: 0; padding: 0; text-align: left; cursor: zoom-in; font-family: inherit; font-size: 12px; color: var(--muted); }
+.detail .shot.big { float: none; display: block; width: 100%; max-width: 900px; margin: 0 0 14px; cursor: zoom-out; }
+.detail .shot .frame { display: block; position: relative; margin: 0; }
+.detail .shot .hl { position: absolute; box-sizing: content-box; margin: -3px; border: 3px solid #ffd60a; border-radius: 4px; box-shadow: 0 0 0 2px rgba(0,0,0,.75), 0 0 12px 2px rgba(255,214,10,.6); pointer-events: none; }
 .detail .shot img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line, #ccc); }
 .detail .shot span { display: block; margin-top: 4px; }
 tr.detail td::after { content: ""; display: block; clear: both; }
@@ -237,8 +240,8 @@ const shelfRank = s => { const p = s.split("-")[1]; return unitInfo[unitOf(s)].o
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const books = window.CATALOG.map(([shelf, layer, title, author, notes, group, photo], i) => ({
-  photo,
+const books = window.CATALOG.map(([shelf, layer, title, author, notes, group, photo, box], i) => ({
+  photo, box,
   i, shelf, layer, title, author, notes, group, unread: title === "UNREADABLE",
   area: unitInfo[unitOf(shelf)].area, rank: shelfRank(shelf),
   hay: norm(title + " " + author), st: norm(title).replace(/^(the|a|an) /, ""), sa: norm(author),
@@ -285,7 +288,9 @@ function detailHTML(b) {
   const d = window.DETAILS[b.title + "|" + b.author], E = window.EMBED || {}, p = E.pts && E.pts[b.i];
   const near = ((E.near && E.near[b.i]) || []).map(i => books[i]);
   let h = "";
-  if (b.photo) h += `<a class="shot" href="photos/${esc(b.photo)}" target="_blank" rel="noopener"><img src="photos/${esc(b.photo)}" alt="Photo of shelf ${b.shelf}" loading="lazy"><span>Shelf ${b.shelf}${b.layer !== "single" ? ", " + b.layer + " row" : ""} · open full size</span></a>`;
+  if (b.photo) h += `<button class="shot${state.big ? " big" : ""}" data-zoom title="${state.big ? "Shrink" : "Enlarge"}"><span class="frame"><img src="photos/${esc(b.photo)}" alt="Photo of shelf ${b.shelf}" loading="lazy">` +
+    (b.box ? `<i class="hl" style="left:${b.box[0] * 100}%;top:${b.box[1] * 100}%;width:${b.box[2] * 100}%;height:${b.box[3] * 100}%"></i>` : "") + `</span>` +
+    `<span>Shelf ${b.shelf}${b.layer !== "single" ? ", " + b.layer + " row" : ""} · ${b.box ? "this book is outlined" : "this book could not be picked out automatically"} · click to ${state.big ? "shrink" : "enlarge"}</span></button>`;
   if (d) {
     h += d[0] ? `<p>${esc(d[0])}</p>` : `<p class="muted">No description found.</p>`;
     if (d[5].length) h += `<p class="muted">Subjects: ${esc(d[5].join(", "))}</p>`;
@@ -321,7 +326,7 @@ function render() {
   document.querySelectorAll("th").forEach(th => th.dataset.k === state.sort
     ? th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending") : th.removeAttribute("aria-sort"));
 }
-function set(patch) { Object.assign(state, { limit: 200, open: null }, patch); render(); }
+function set(patch) { Object.assign(state, { limit: 200, open: null, big: false }, patch); render(); }
 
 // Shelf map
 const seq = (u, n) => Array.from({ length: n }, (_, i) => `${u}-${i + 1}`);
@@ -477,6 +482,7 @@ $("clear").addEventListener("click", () => set({ q: "", shelf: "", area: "", dup
 $("more").addEventListener("click", () => { state.limit += 500; render(); });
 $("areas").addEventListener("click", e => { const b = e.target.closest(".area"); if (b) set({ area: state.area === b.dataset.area ? "" : b.dataset.area, shelf: "" }); });
 $("rows").addEventListener("click", e => {
+  if (e.target.closest("[data-zoom]")) { state.big = !state.big; render(); return; }
   const c = e.target.closest(".chip"), o = e.target.closest("[data-open]"), g = e.target.closest("[data-goto]"), m = e.target.closest("[data-map]");
   if (c) { set({ shelf: c.dataset.shelf, area: "", q: "" }); window.scrollTo({ top: 0 }); }
   else if (o) { state.open = state.open === +o.dataset.open ? null : +o.dataset.open; render(); }
