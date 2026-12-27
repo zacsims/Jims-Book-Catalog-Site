@@ -363,6 +363,7 @@ const AREAS = [
   ["Desk bookcase", { DL: "Left section", DM: "Middle section", DR: "Right section" }],
   ["Closet", { H3: "High shelf above the doors", C: "Top shelf", CL: "Left side", CR: "Right side", CB: "Long bottom shelves", CFL: "Left floor stack", CFR: "Right floor stack" }],
   ["Attic", { A: "Wall shelves", AF: "Floor stack" }],
+  ["Engineering library", { EG: "Grey bookcase by the closet door", EL: "Brown bookcase, left", EM: "Brown bookcase, middle", ER: "Brown bookcase, right" }],
 ];
 const unitOf = s => s.split("-")[0];
 const unitInfo = {}; let n = 0;
@@ -388,7 +389,7 @@ const readable = books.filter(b => !b.unread).length;
 const shelves = [...new Set(books.map(b => b.shelf))].sort((a, b) => shelfRank(a) - shelfRank(b));
 $("sub").textContent = `${readable.toLocaleString()} books on ${shelves.length} shelves, each listed with the shelf it sits on.`;
 $("areas").innerHTML = AREAS.map(([a]) =>
-  `<button class="area ui" data-area="${a}" aria-pressed="false"><b>${books.filter(b => b.area === a).length.toLocaleString()}</b>${a}</button>`).join("");
+  `<button class="area ui" data-area="${a}" aria-pressed="false"><b>${books.filter(b => b.area === a).length.toLocaleString()}</b>${a}</button>`).filter((h, i) => books.some(b => b.area === AREAS[i][0])).join("");
 
 // Shelf picker
 const count = {}; books.forEach(b => count[b.shelf] = (count[b.shelf] || 0) + 1);
@@ -488,6 +489,12 @@ const MAP = [
     note: "Through the small door next to the wire rack. The shelves are on the back of the wall the wire rack stands against, with a stack on the floor to their left.",
     units: [{ name: "Wall shelves", w: 1, bays: [seq("A", 5)] }],
     stacks: [["AF", "Floor stack"]] },
+  { title: "Engineering library", minw: 760,
+    note: "A separate room. Stand facing the wall with the three brown bookcases. The grey bookcase is on your left, against the wall with the narrow closet door, in the corner where the two walls meet. The brown bookcases run from that corner towards the window: left, middle, right. Each has five shelves and stacks of books lying on top; the grey one has six shelves and nothing on top.",
+    units: [{ name: "Grey, by the closet door", w: 1, bays: [seq("EG", 6)] },
+      { name: "Brown, left", w: 1.1, top: "EL-TOP", bays: [seq("EL", 5)] },
+      { name: "Brown, middle", w: 1.1, top: "EM-TOP", bays: [seq("EM", 5)] },
+      { name: "Brown, right", w: 1.1, top: "ER-TOP", bays: [seq("ER", 5)] }] },
 ];
 const shelfBtn = (c, label, cls = "") =>
   `<button class="shelf ${cls}" data-shelf="${c}">${c}<span>${label ? label + " · " : ""}${count[c] || 0} books</span></button>`;
@@ -542,8 +549,9 @@ function openShelf(code) {
       bx.map(b => `<button class="hot" data-book="${b.i}" data-t="${esc(b.title + (b.author ? " · " + b.author : ""))}" aria-label="${esc(b.title)}" style="left:${b.box[0] * 100}%;top:${b.box[1] * 100}%;width:${b.box[2] * 100}%;height:${b.box[3] * 100}%"></button>`).join("") +
       `</div></div>`; }).join("") + `</div>`;
   const missing = mine.filter(b => !b.box && !b.unread), u = unitInfo[unitOf(code)];
-  $("shelfview").innerHTML = `<div class="sv" role="dialog" aria-label="Shelf ${code}"><div class="sv-head"><h2>Shelf ${code}</h2><span style="color:var(--muted)">${esc(u.area + ": " + u.name)} · ${mine.length} books</span><button class="x" data-close>Close</button></div>` +
-    `<p>${names.length > 1 ? "The close-up photos of this shelf, side by side from left to right. They are joined where the catalogued books change over, so a book can show twice at a seam." : "The close-up photo of this shelf."} Point at a book to see its title; click it to open its profile.</p>` +
+  const head = `<div class="sv-head"><h2>Shelf ${code}</h2><span style="color:var(--muted)">${esc(u.area + ": " + u.name)} · ${mine.length} books</span><button class="x" data-close>Close</button></div>`;
+  $("shelfview").innerHTML = !mine.length ? `<div class="sv" role="dialog" aria-label="Shelf ${code}" style="width:min(520px,100%)">${head}<p>This shelf has not been catalogued yet.</p></div>` :
+    `<div class="sv" role="dialog" aria-label="Shelf ${code}">${head}<p>${names.length > 1 ? "The close-up photos of this shelf, side by side from left to right. They are joined where the catalogued books change over, so a book can show twice at a seam." : "The close-up photo of this shelf."} Point at a book to see its title; click it to open its profile.</p>` +
     Object.keys(rowsOf).sort().reverse().map(k => (k ? `<div class="rowname">${k}</div>` : "") + strip(rowsOf[k])).join("") +
     `<div class="unl"><button data-all>Outline every clickable book</button><button data-list="${code}">List all ${mine.length} books on this shelf</button></div>` +
     (missing.length ? `<div class="unl" style="color:var(--muted)">On this shelf but not clickable in the picture: ` + missing.map(b => `<button data-book="${b.i}">${esc(b.title)}</button>`).join("") + `</div>` : "") + `</div>`;
