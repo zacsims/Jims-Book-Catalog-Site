@@ -56,7 +56,13 @@ tr.detail td { background: var(--panel); padding: 14px 16px 16px; font-family: -
 .detail a, .detail .linkbtn { color: var(--accent); font-size: 14px; }
 .detail .nb { display: block; background: none; border: 0; padding: 3px 0; color: var(--accent); cursor: pointer; font-size: 14px; text-align: left; }
 .detail .nb span { color: var(--muted); }
+[hidden] { display: none !important; }
 .detail .muted { color: var(--muted); }
+.detail .shot { float: right; width: 300px; max-width: 45%; margin: 0 0 10px 18px; text-decoration: none; font-size: 12px; color: var(--muted); }
+.detail .shot img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line, #ccc); }
+.detail .shot span { display: block; margin-top: 4px; }
+tr.detail td::after { content: ""; display: block; clear: both; }
+@media (max-width: 600px) { .detail .shot { float: none; width: 100%; max-width: 100%; margin: 0 0 12px; } }
 .unread { font-style: italic; font-weight: 400; color: var(--muted); }
 .note { display: block; font-size: 13px; color: var(--muted); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 .chip { display: inline-block; background: var(--chip); border: 0; border-radius: 5px; padding: 2px 8px;
@@ -231,7 +237,8 @@ const shelfRank = s => { const p = s.split("-")[1]; return unitInfo[unitOf(s)].o
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const books = window.CATALOG.map(([shelf, layer, title, author, notes, group], i) => ({
+const books = window.CATALOG.map(([shelf, layer, title, author, notes, group, photo], i) => ({
+  photo,
   i, shelf, layer, title, author, notes, group, unread: title === "UNREADABLE",
   area: unitInfo[unitOf(shelf)].area, rank: shelfRank(shelf),
   hay: norm(title + " " + author), st: norm(title).replace(/^(the|a|an) /, ""), sa: norm(author),
@@ -278,6 +285,7 @@ function detailHTML(b) {
   const d = window.DETAILS[b.title + "|" + b.author], E = window.EMBED || {}, p = E.pts && E.pts[b.i];
   const near = ((E.near && E.near[b.i]) || []).map(i => books[i]);
   let h = "";
+  if (b.photo) h += `<a class="shot" href="photos/${esc(b.photo)}" target="_blank" rel="noopener"><img src="photos/${esc(b.photo)}" alt="Photo of shelf ${b.shelf}" loading="lazy"><span>Shelf ${b.shelf}${b.layer !== "single" ? ", " + b.layer + " row" : ""} · open full size</span></a>`;
   if (d) {
     h += d[0] ? `<p>${esc(d[0])}</p>` : `<p class="muted">No description found.</p>`;
     if (d[5].length) h += `<p class="muted">Subjects: ${esc(d[5].join(", "))}</p>`;
