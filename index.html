@@ -279,11 +279,12 @@ footer::before { content: "\2766"; display: block; font-style: normal; font-size
   background: linear-gradient(#0000 calc(var(--row) - 12px), var(--wood) 0, var(--wood-2) var(--row)) 0 0 / 100% var(--row), linear-gradient(#3a2a1c, #2a1e14); }
 .vcase:empty::before { content: attr(data-empty); color: #d9c7a0; font-style: italic; align-self: center; margin: auto; padding: 0 10px; text-align: center; }
 .spine { height: var(--row); display: flex; align-items: flex-end; padding: 0 0 12px; border: 0; background: none; cursor: pointer; }
-.spine span { display: block; height: var(--h); width: var(--w); background: var(--c); color: var(--t); border-radius: 2px 2px 1px 1px; box-shadow: inset 2px 0 3px rgba(255,255,255,.18), inset -2px 0 3px rgba(0,0,0,.28);
-  writing-mode: vertical-rl; font-family: var(--serif); font-size: 12px; line-height: 1.1; padding: 7px 0; overflow: hidden; text-align: left; display: flex; align-items: center; justify-content: flex-start; }
-.spine span b { font-weight: 600; max-height: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: var(--lines); -webkit-box-orient: vertical; }
+.spine span { display: block; position: relative; height: var(--h); width: var(--w); background: var(--c); color: var(--t); border-radius: 2px 2px 1px 1px; overflow: hidden;
+  box-shadow: inset 2px 0 3px rgba(255,255,255,.18), inset -2px 0 3px rgba(0,0,0,.28); transition: transform .12s; }
+/* the title is laid out as a horizontal strip as long as the spine is tall, then turned a quarter so it reads down the spine */
+.spine span b { position: absolute; left: 50%; top: 50%; width: calc(var(--h) - 14px); max-height: calc(var(--lines) * 14px); overflow: hidden; transform: translate(-50%, -50%) rotate(90deg);
+  font-family: var(--serif); font-size: 12.5px; line-height: 14px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .spine:hover span, .spine:focus-visible span { transform: translateY(-8px); box-shadow: 0 0 0 2px var(--gold), inset 2px 0 3px rgba(255,255,255,.18); }
-.spine span { transition: transform .12s; }
 .vs-note { font-size: 13px; margin-top: 14px; }
 </style>
 </head>
@@ -740,7 +741,7 @@ function spineHTML(b) {
   let c = (window.SPINES && SPINES.c[b.i]) || 0;
   if (!c) { let h = 0; for (const ch of b.title) h = (h * 31 + ch.charCodeAt(0)) >>> 0; c = [0x7b2d1e, 0x1f3a2e, 0x2c4a6e, 0x8a6d3b, 0x4b3b5e, 0x5a5a52, 0xa8542c, 0x31506b][h % 8]; }
   const r = c >> 16, g = c >> 8 & 255, bl = c & 255, lum = (r * 299 + g * 587 + bl * 114) / 1000;
-  const len = b.title.length, lines = len > 44 ? 3 : len > 22 ? 2 : 1, w = 12 + lines * 14 + (b.i % 3) * 2, h = 150 + (b.i * 37 % 44);
+  const h = 150 + (b.i * 37 % 44), lines = Math.max(1, Math.min(3, Math.ceil(b.title.length * 6.6 / (h - 14)))), w = 12 + lines * 14 + (b.i % 3) * 2;
   return `<button class="spine" data-book="${b.i}" title="${esc(b.title + (b.author ? " · " + b.author : "") + " · shelf " + b.shelf)}">` +
     `<span style="--c:#${c.toString(16).padStart(6, "0")};--t:${lum > 140 ? "#1c1611" : "#fbf4e2"};--w:${w}px;--h:${h}px;--lines:${lines}"><b>${esc(b.title)}</b></span></button>`;
 }
